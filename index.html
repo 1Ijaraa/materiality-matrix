@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Double Materiality Matrix 2025 – The Corporate</title>
+<style>
+  :root {
+    --navy: #14213D;
+    --line: #D5D9E0;
+    --muted: #5B6577;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--navy); font-family: var(--font); }
+  .page { max-width: 1400px; margin: 0 auto; padding: 24px 24px 40px; }
+  header { padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  header .company { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  header h1 { margin: 4px 0 0; font-size: 28px; font-weight: 700; color: var(--navy); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .toolbar .spacer { flex: 1; }
+  .filter { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    border: 2px solid var(--c); background: var(--c); color: #fff; font: 600 14px var(--font); cursor: pointer; }
+  .filter .sw { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+  .filter[aria-pressed="false"] { background: #fff; color: #8A93A3; border-color: #C3C9D3; }
+  .filter[aria-pressed="false"] .sw { background: var(--c); opacity: .45; box-shadow: none; border-color: transparent; }
+  .filter:focus-visible, .dl:focus-visible { outline: 3px solid #3B82F6; outline-offset: 2px; }
+  .dl { padding: 9px 18px; border-radius: 8px; border: 1px solid var(--navy); background: var(--navy); color: #fff; font: 600 14px var(--font); cursor: pointer; }
+  .dl:hover { background: #22345f; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
+  .chartwrap { position: relative; }
+  #chart svg { width: 100%; height: auto; display: block; }
+  .dot { cursor: pointer; }
+  .dot.hl circle { stroke: #14213D; stroke-width: 3; }
+  #tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid #9AA3B2; border-radius: 8px;
+    padding: 10px 12px; font-size: 13px; line-height: 1.45; box-shadow: 0 6px 18px rgba(20,33,61,.18); display: none; z-index: 5; max-width: 280px; }
+  #tip b { display: block; margin-bottom: 4px; }
+  #err { display: none; background: #FDECEC; border: 1px solid #991B1B; color: #991B1B; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px; }
+  .legend { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--navy); }
+  .legend .it { display: flex; align-items: center; gap: 8px; }
+  .legend .zsw { width: 18px; height: 18px; border: 1px solid #98A1B0; border-radius: 3px; }
+  .legend .csw { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #888; }
+  aside h2 { font-size: 15px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  aside h3 { font-size: 14px; margin: 14px 0 6px; display: flex; align-items: center; gap: 8px; }
+  aside h3 .csw { width: 12px; height: 12px; border-radius: 50%; }
+  .row { display: grid; grid-template-columns: 26px 30px 1fr; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 6px; font-size: 13.5px; }
+  .row:hover, .row.hl { background: #EEF2F8; }
+  .row .badge { width: 24px; height: 24px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 11px; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 0 0 1px #888; }
+  .row .num { font-weight: 700; color: var(--muted); }
+  .row.off { opacity: .3; }
+  .group.off h3 { opacity: .35; }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .page { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="company">The Corporate</div>
+    <h1>Double Materiality 2025</h1>
+  </header>
+
+  <div class="toolbar" id="toolbar">
+    <button class="filter" data-cat="E" style="--c:#14532D" aria-pressed="true"><span class="sw"></span>Environmental</button>
+    <button class="filter" data-cat="S" style="--c:#A16207" aria-pressed="true"><span class="sw"></span>Social</button>
+    <button class="filter" data-cat="G" style="--c:#991B1B" aria-pressed="true"><span class="sw"></span>Governance</button>
+    <span class="spacer"></span>
+    <button class="dl" id="dl" type="button">Download image</button>
+  </div>
+  <div id="err" role="alert"></div>
+
+  <div class="layout">
+    <div>
+      <div class="chartwrap">
+        <div id="chart"></div>
+        <div id="tip"></div>
+      </div>
+      <div class="legend" id="zoneLegend"></div>
+      <div class="legend" id="catLegend"></div>
+    </div>
+    <aside id="key"></aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Data (final, copied exactly from Section 5 of the spec) ---------- */
+  var TOPICS = [
+    { n: "01", name: "GHG Emissions (Scopes 1, 2, 3)", cat: "E", x: 4.26, y: 4.10 },
+    { n: "02", name: "Energy Management & Renewable Transition", cat: "E", x: 3.45, y: 3.29 },
+    { n: "03", name: "Water Stewardship", cat: "E", x: 2.91, y: 2.69 },
+    { n: "04", name: "Hazardous Materials & Chemical Management", cat: "E", x: 3.80, y: 3.35 },
+    { n: "05", name: "Waste Generation & Circular Economy", cat: "E", x: 2.85, y: 2.65 },
+    { n: "06", name: "Upstream Supply Chain Emissions (Scope 3 Cat. 1)", cat: "E", x: 4.31, y: 4.16 },
+    { n: "07", name: "Air Quality & Process Emissions", cat: "E", x: 2.50, y: 2.55 },
+    { n: "08", name: "Product End-of-Life & E-Waste", cat: "E", x: 3.61, y: 3.30 },
+    { n: "09", name: "Occupational Health & Safety", cat: "S", x: 3.61, y: 3.34 },
+    { n: "10", name: "Labor Rights & Working Conditions", cat: "S", x: 3.64, y: 3.41 },
+    { n: "11", name: "Responsible Minerals Sourcing", cat: "S", x: 4.44, y: 4.35 },
+    { n: "12", name: "Community Impact & Local Employment", cat: "S", x: 1.93, y: 1.91 },
+    { n: "13", name: "Workforce Development & Skills", cat: "S", x: 2.54, y: 2.64 },
+    { n: "14", name: "Diversity, Equity & Inclusion", cat: "S", x: 1.87, y: 1.89 },
+    { n: "15", name: "ESG Governance & Board Accountability", cat: "G", x: 2.80, y: 2.69 },
+    { n: "16", name: "Multi-Jurisdictional Regulatory Compliance & Ethics", cat: "G", x: 4.36, y: 4.06 }
+  ];
+  var CATS = {
+    E: { label: "Environmental", color: "#14532D" },
+    S: { label: "Social", color: "#A16207" },
+    G: { label: "Governance", color: "#991B1B" }
+  };
+  var ZONES = {
+    "Highly Material": { color: "#F6C9C4", rule: "Highly Material: both axes ≥ 3.5" },
+    "Material": { color: "#FBD9B3", rule: "Material: either axis ≥ 3.0" },
+    "Watch List": { color: "#EEF0F2", rule: "Watch List: neither ≥ 3.0, at least one ≥ 2.0" },
+    "Not Material": { color: "#CDD2D8", rule: "Not Material: both axes < 2.0" }
+  };
+  var NAVY = "#14213D";
+  var FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+  /* ---------- Classification (Section 9, top-down, >= at boundaries) ---------- */
+  function classify(f, i) {
+    if (f >= 3.5 && i >= 3.5) return "Highly Material";
+    if (f >= 3.0 || i >= 3.0) return "Material";
+    if (f >= 2.0 || i >= 2.0) return "Watch List";
+    return "Not Material";
+  }
+  TOPICS.forEach(function (t) { t.zone = classify(t.x, t.y); });
+
+  /* ---------- Chart geometry ---------- */
+  var VW = 860, VH = 620;
+  var M = { l: 74, r: 20, t: 16, b: 62 };
+  var PW = VW - M.l - M.r, PH = VH - M.t - M.b;
+  function px(v) { return M.l + (v - 1) / 4 * PW; }
+  function py(v) { return M.t + (5 - v) / 4 * PH; }
+  function f1(v) { return v.toFixed(1); }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  var state = { E: true, S: true, G: true };
+
+  function validate() {
+    var bad = TOPICS.filter(function (t) { return !(t.x >= 1 && t.x <= 5 && t.y >= 1 && t.y <= 5); });
+    var el = document.getElementById("err");
+    if (bad.length) {
+      el.style.display = "block";
+      el.textContent = "Data error: score outside 1.0–5.0 for topic(s) " + bad.map(function (t) { return t.n; }).join(", ") + ". Those topics are not drawn.";
+    }
+    return bad;
+  }
+  var badTopics = validate();
+
+  function rect(x1, y1, x2, y2, fill) {
+    return '<rect x="' + px(x1) + '" y="' + py(y2) + '" width="' + (px(x2) - px(x1)) + '" height="' + (py(y1) - py(y2)) +
+      '" fill="' + fill + '" stroke="#98A1B0" stroke-width="1"/>';
+  }
+
+  function chartMarkup() {
+    var s = '';
+    // Zones: layered so shapes follow Section 8 / 9 exactly
+    s += rect(1, 1, 5, 5, ZONES["Material"].color);
+    s += rect(1, 1, 3, 3, ZONES["Watch List"].color);
+    s += rect(1, 1, 2, 2, ZONES["Not Material"].color);
+    s += rect(3.5, 3.5, 5, 5, ZONES["Highly Material"].color);
+    // Gridlines + ticks
+    var ticks = [1, 2, 3, 3.5, 4, 5];
+    ticks.forEach(function (v) {
+      var th = (v === 2 || v === 3 || v === 3.5);
+      s += '<line x1="' + px(v) + '" y1="' + py(5) + '" x2="' + px(v) + '" y2="' + py(1) + '" stroke="' + (th ? "#7C8699" : "#FFFFFF") + '" stroke-width="' + (th ? 1 : 1) + '" stroke-dasharray="' + (th ? "5 4" : "0") + '" opacity="' + (th ? 0.7 : 0.8) + '"/>';
+      s += '<line x1="' + px(1) + '" y1="' + py(v) + '" x2="' + px(5) + '" y2="' + py(v) + '" stroke="' + (th ? "#7C8699" : "#FFFFFF") + '" stroke-width="1" stroke-dasharray="' + (th ? "5 4" : "0") + '" opacity="' + (th ? 0.7 : 0.8) + '"/>';
+      s += '<text x="' + px(v) + '" y="' + (py(1) + 20) + '" text-anchor="middle" font-size="13" fill="' + NAVY + '" font-family="' + FONT + '">' + f1(v) + '</text>';
+      s += '<text x="' + (M.l - 10) + '" y="' + (py(v) + 4.5) + '" text-anchor="end" font-size="13" fill="' + NAVY + '" font-family="' + FONT + '">' + f1(v) + '</text>';
+    });
+    // Plot frame
+    s += '<rect x="' + M.l + '" y="' + M.t + '" width="' + PW + '" height="' + PH + '" fill="none" stroke="' + NAVY + '" stroke-width="1.5"/>';
+    // Axis titles
+    s += '<text x="' + (M.l + PW / 2) + '" y="' + (VH - 14) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + NAVY + '" font-family="' + FONT + '">Financial Materiality</text>';
+    s += '<text transform="translate(18 ' + (M.t + PH / 2) + ') rotate(-90)" text-anchor="middle" font-size="15" font-weight="700" fill="' + NAVY + '" font-family="' + FONT + '">Impact Materiality</text>';
+    // Zone labels (placed in empty corners)
+    var lab = 'font-size="13" font-weight="700" fill="#4A5568" font-family="' + FONT + '" letter-spacing="0.04em"';
+    s += '<text x="' + (px(5) - 10) + '" y="' + (py(5) + 22) + '" text-anchor="end" ' + lab + '>HIGHLY MATERIAL</text>';
+    s += '<text x="' + (px(5) - 10) + '" y="' + (py(1) - 10) + '" text-anchor="end" ' + lab + '>MATERIAL</text>';
+    s += '<text x="' + (px(3) - 10) + '" y="' + (py(1) - 10) + '" text-anchor="end" ' + lab + '>WATCH LIST</text>';
+    s += '<text x="' + (px(1) + 10) + '" y="' + (py(1) - 10) + '" text-anchor="start" ' + lab + '>NOT MATERIAL</text>';
+    // Dots
+    var visible = TOPICS.filter(function (t) { return state[t.cat] && badTopics.indexOf(t) < 0; });
+    s += '<g id="dots">';
+    visible.forEach(function (t) {
+      s += '<g class="dot" data-n="' + t.n + '" transform="translate(' + px(t.x) + ' ' + py(t.y) + ')">' +
+        '<circle r="8.5" fill="' + CATS[t.cat].color + '" stroke="#FFFFFF" stroke-width="2"/>' +
+        '<text y="3.6" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" font-family="' + FONT + '" pointer-events="none">' + t.n + '</text></g>';
+    });
+    s += '</g>';
+    if (!visible.length) {
+      s += '<text x="' + (M.l + PW / 2) + '" y="' + (M.t + PH / 2) + '" text-anchor="middle" font-size="18" fill="' + NAVY + '" font-family="' + FONT + '">Select a category to show topics.</text>';
+    }
+    return s;
+  }
+
+  function chartSVG() {
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + VW + '" height="' + VH + '" viewBox="0 0 ' + VW + ' ' + VH + '">' +
+      '<rect width="' + VW + '" height="' + VH + '" fill="#FFFFFF"/>' + chartMarkup() + '</svg>';
+  }
+
+  /* ---------- Render page ---------- */
+  var chartEl = document.getElementById("chart");
+  var tip = document.getElementById("tip");
+
+  function renderChart() {
+    chartEl.innerHTML = chartSVG();
+    var dots = chartEl.querySelectorAll(".dot");
+    Array.prototype.forEach.call(dots, function (g) {
+      var t = byN(g.getAttribute("data-n"));
+      g.addEventListener("mouseenter", function (e) { enlarge(g, true); showTip(t, e); setRow(t.n, true); });
+      g.addEventListener("mousemove", function (e) { moveTip(e); });
+      g.addEventListener("mouseleave", function () { enlarge(g, false); tip.style.display = "none"; setRow(t.n, false); });
+    });
+  }
+  function byN(n) { return TOPICS.filter(function (t) { return t.n === n; })[0]; }
+  function enlarge(g, on) {
+    if (on) g.parentNode.appendChild(g); // bring to front
+    g.firstChild.setAttribute("r", on ? "11.5" : "8.5");
+    g.classList.toggle("hl", on);
+  }
+  function showTip(t, e) {
+    tip.innerHTML = "";
+    var b = document.createElement("b"); b.textContent = t.n + " — " + t.name; tip.appendChild(b);
+    [["Category", CATS[t.cat].label], ["Financial score", t.x.toFixed(2)], ["Impact score", t.y.toFixed(2)], ["Zone", t.zone]].forEach(function (r) {
+      var d = document.createElement("div"); d.textContent = r[0] + ": " + r[1]; tip.appendChild(d);
+    });
+    tip.style.display = "block"; moveTip(e);
+  }
+  function moveTip(e) {
+    var box = chartEl.parentNode.getBoundingClientRect();
+    var x = e.clientX - box.left + 16, y = e.clientY - box.top + 16;
+    if (x + tip.offsetWidth > box.width) x = e.clientX - box.left - tip.offsetWidth - 16;
+    tip.style.left = Math.max(0, x) + "px"; tip.style.top = y + "px";
+  }
+  function setRow(n, on) {
+    var r = document.querySelector('.row[data-n="' + n + '"]');
+    if (r) r.classList.toggle("hl", on);
+  }
+
+  function renderKey() {
+    var html = '<h2>Numbered key</h2>';
+    ["E", "S", "G"].forEach(function (c) {
+      html += '<div class="group' + (state[c] ? "" : " off") + '"><h3><span class="csw" style="background:' + CATS[c].color + '"></span>' + CATS[c].label + '</h3>';
+      TOPICS.filter(function (t) { return t.cat === c; }).forEach(function (t) {
+        html += '<div class="row' + (state[c] ? "" : " off") + '" data-n="' + t.n + '"><span class="badge" style="background:' + CATS[c].color + '">' + t.n + '</span><span class="num">' + t.n + '</span><span>' + esc(t.name) + '</span></div>';
+      });
+      html += '</div>';
+    });
+    var el = document.getElementById("key");
+    el.innerHTML = html;
+    Array.prototype.forEach.call(el.querySelectorAll(".row"), function (r) {
+      r.addEventListener("mouseenter", function () {
+        var g = chartEl.querySelector('.dot[data-n="' + r.getAttribute("data-n") + '"]');
+        if (g) enlarge(g, true);
+      });
+      r.addEventListener("mouseleave", function () {
+        var g = chartEl.querySelector('.dot[data-n="' + r.getAttribute("data-n") + '"]');
+        if (g) enlarge(g, false);
+      });
+    });
+  }
+
+  function renderLegends() {
+    document.getElementById("zoneLegend").innerHTML = Object.keys(ZONES).map(function (z) {
+      return '<span class="it"><span class="zsw" style="background:' + ZONES[z].color + '"></span>' + esc(ZONES[z].rule) + '</span>';
+    }).join("");
+    document.getElementById("catLegend").innerHTML = ["E", "S", "G"].map(function (c) {
+      return '<span class="it"><span class="csw" style="background:' + CATS[c].color + '"></span>' + c + ' = ' + CATS[c].label + '</span>';
+    }).join("");
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".filter"), function (b) {
+    b.addEventListener("click", function () {
+      var c = b.getAttribute("data-cat");
+      state[c] = !state[c];
+      b.setAttribute("aria-pressed", String(state[c]));
+      tip.style.display = "none";
+      renderChart(); renderKey();
+    });
+  });
+
+  /* ---------- PNG export (all in browser) ---------- */
+  function exportSVG() {
+    var W = 1400, headH = 92, gap = 24, legH = 96, keyX = VW + 40;
+    var H = headH + VH + legH + 20;
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+    s += '<rect width="' + W + '" height="' + H + '" fill="#FFFFFF"/>';
+    s += '<text x="24" y="34" font-size="15" font-weight="600" letter-spacing="2" fill="#5B6577" font-family="' + FONT + '">THE CORPORATE</text>';
+    s += '<text x="24" y="70" font-size="30" font-weight="700" fill="' + NAVY + '" font-family="' + FONT + '">Double Materiality 2025</text>';
+    s += '<line x1="24" y1="84" x2="' + (W - 24) + '" y2="84" stroke="#D5D9E0" stroke-width="1.5"/>';
+    // chart
+    s += '<g transform="translate(24 ' + (headH) + ')">' + chartMarkup() + '</g>';
+    // zone legend (2 x 2) + category legend
+    var ly = headH + VH + 22;
+    Object.keys(ZONES).forEach(function (z, i) {
+      var lx = 24 + (i % 2) * 420, y = ly + Math.floor(i / 2) * 26;
+      s += '<rect x="' + lx + '" y="' + (y - 13) + '" width="18" height="18" fill="' + ZONES[z].color + '" stroke="#98A1B0"/>';
+      s += '<text x="' + (lx + 28) + '" y="' + y + '" font-size="13" fill="' + NAVY + '" font-family="' + FONT + '">' + esc(ZONES[z].rule) + '</text>';
+    });
+    // numbered key
+    var ky = headH + 20, kx = keyX;
+    s += '<text x="' + kx + '" y="' + ky + '" font-size="14" font-weight="700" letter-spacing="1.5" fill="#5B6577" font-family="' + FONT + '">NUMBERED KEY</text>';
+    ky += 14;
+    ["E", "S", "G"].forEach(function (c) {
+      var list = TOPICS.filter(function (t) { return t.cat === c; });
+      if (!state[c]) return;
+      ky += 22;
+      s += '<circle cx="' + (kx + 7) + '" cy="' + (ky - 4) + '" r="6" fill="' + CATS[c].color + '"/>';
+      s += '<text x="' + (kx + 22) + '" y="' + ky + '" font-size="14" font-weight="700" fill="' + NAVY + '" font-family="' + FONT + '">' + CATS[c].label + '</text>';
+      list.forEach(function (t) {
+        ky += 26;
+        s += '<circle cx="' + (kx + 12) + '" cy="' + (ky - 4) + '" r="10" fill="' + CATS[c].color + '" stroke="#FFFFFF" stroke-width="1.5"/>';
+        s += '<text x="' + (kx + 12) + '" y="' + (ky - 0.5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" font-family="' + FONT + '">' + t.n + '</text>';
+        s += '<text x="' + (kx + 32) + '" y="' + ky + '" font-size="13" fill="' + NAVY + '" font-family="' + FONT + '">' + esc(t.name) + '</text>';
+      });
+    });
+    s += '</svg>';
+    return { svg: s, w: W, h: H };
+  }
+
+  document.getElementById("dl").addEventListener("click", function () {
+    var ex = exportSVG();
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement("canvas");
+      c.width = ex.w * 2; c.height = ex.h * 2;
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.scale(2, 2);
+      ctx.drawImage(img, 0, 0, ex.w, ex.h);
+      c.toBlob(function (blob) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "double-materiality-matrix-2025.png";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      }, "image/png");
+    };
+    img.onerror = function () { alert("Could not create the image in this browser."); };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ex.svg);
+  });
+
+  renderLegends(); renderChart(); renderKey();
+})();
+</script>
+</body>
+</html>
